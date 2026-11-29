@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://combat/attacks/attack_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+move_id = &"dive_slash"
+animation_state = &"AirHeavy"
+damage = 15.0
+startup = 0.04
+active = 0.17
+recovery = 0.19
+hitstun = 0.26
+knockback_x = 150.0
+style_score = 23.0
+hitstop = 0.05
+lunge_speed = 185.0
+lunge_time = 0.04

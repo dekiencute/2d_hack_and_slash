@@ -1,0 +1,13 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://actors/enemies/dummy_enemy.tscn" id="1"]
+[ext_resource type="Script" path="res://v1/enemy.gd" id="2"]
+
+[ext_resource type="Script" path="res://v1/enemy_visual.gd" id="3"]
+
+[node name="DescentEnemy" instance=ExtResource("1")]
+script = ExtResource("2")
+
+
+[node name="PixelVisual" parent="." index="4"]
+script = ExtResource("3")
