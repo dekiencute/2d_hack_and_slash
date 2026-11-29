@@ -37,6 +37,7 @@ func _run() -> void:
 	change_scene_to_packed(ARENA)
 	await scene_changed
 	var arena = current_scene
+	arena.get_node("CombatFeedback").toggle_mute()
 	check(paused and arena.best_floor == 0, "title opens with fresh progression")
 	arena.hud.start_requested.emit()
 	await wait_for(1.65)
@@ -120,7 +121,10 @@ func _run() -> void:
 	await scene_changed
 	arena = current_scene
 	check(arena.wave == 0 and arena.best_floor == 6 and arena.player.hp == 100.0, "reload restores milestones and resets run health")
+	arena.get_node("CombatFeedback").toggle_mute()
 	arena.start_run()
 	check(arena.wave == 1, "retry starts at floor 1")
+	unload_current_scene()
+	await process_frame
 	print("RESULT: %d checks, %d failures" % [checks, failures])
 	quit(int(failures > 0))
