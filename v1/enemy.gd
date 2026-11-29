@@ -21,7 +21,7 @@ func configure(depth: int, index: int, archetype: int, side: float) -> void:
 			move_speed = 165.0
 			attack_range = 54.0
 			attack_windup = 0.32
-			base_color = Color("ff827d")
+			base_color = Color.WHITE
 		1:
 			max_hp = 86.0
 			move_speed = 105.0

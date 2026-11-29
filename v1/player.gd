@@ -1,5 +1,6 @@
 extends "res://actors/player/player.gd"
 
+const PlayerArt := preload("res://v1/art/player_art.gd")
 const EXECUTION_TIME := 0.58
 const IMPACT_TIME := 0.26
 const COUNTER_WINDOW := 0.19
@@ -10,6 +11,10 @@ var execution_left := 0.0
 var execution_target: Node2D
 var counter_left := 0.0
 var counter_cooldown := 0.0
+
+func _ready() -> void:
+	super._ready()
+	add_child(PlayerArt.new())
 
 func _unhandled_input(event: InputEvent) -> void:
 	if dead or execution_left > 0.0 or event.is_echo():
@@ -80,7 +85,6 @@ func begin_execution(enemy: Node2D) -> void:
 	execution_target = enemy
 	execution_left = EXECUTION_TIME
 	_face(enemy)
-	animation_state.start(&"Light_03", true)
 
 func receive_hit(damage: float, knockback_x: float = 180.0) -> void:
 	if execution_left <= 0.0:

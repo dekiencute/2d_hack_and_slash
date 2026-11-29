@@ -15,6 +15,8 @@ var encounter_left := 0.0
 var marks := PackedFloat32Array()
 var impact_left := 0.0
 var impact_position := Vector2.ZERO
+var impact_direction := 1.0
+var focus_backdrop: ColorRect
 var progress := ConfigFile.new()
 var effects: Node2D
 
@@ -35,6 +37,12 @@ func _ready() -> void:
 	super._ready()
 	hud.set_moves(best_floor)
 	# World effects stay anchored to the execution point in the fixed arena.
+	focus_backdrop = ColorRect.new()
+	focus_backdrop.size = Vector2(1280, 720)
+	focus_backdrop.color = Color(0.07, 0.012, 0.055, 0.0)
+	focus_backdrop.z_index = -1
+	focus_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(focus_backdrop)
 	effects = Node2D.new()
 	effects.z_index = 12
 	effects.draw.connect(_draw_effects.bind(effects))
@@ -54,6 +62,7 @@ func _process(delta: float) -> void:
 	if not started or run_over:
 		return
 	impact_left = maxf(0.0, impact_left - delta)
+	focus_backdrop.color.a = clampf((player.execution_left - 0.10) * 3.5, 0.0, 0.44)
 	effects.queue_redraw()
 	if not spawning_wave and enemies_alive > 0:
 		return
@@ -147,6 +156,7 @@ func try_execution() -> void:
 func execution_impact(enemy: Node2D) -> void:
 	impact_position = enemy.position + Vector2(0, -38)
 	impact_left = 0.21
+	impact_direction = player.facing
 	player.hp = minf(player.max_hp, player.hp + 14.0)
 	player.health_changed.emit(player.hp, player.max_hp)
 	$StyleSystem.register_move(&"obliteration", 45.0)
@@ -169,13 +179,29 @@ func _draw_effects(canvas: Node2D) -> void:
 	for x in marks:
 		canvas.draw_line(Vector2(x - 24.0, 614.0), Vector2(x + 19.0, 614.0), Color("7c293d"), 4.0)
 		canvas.draw_line(Vector2(x - 12.0, 612.0), Vector2(x + 23.0, 612.0), Color("a53a48"), 2.0)
-	if player.execution_left > 0.10:
-		var focus: Vector2 = player.position + Vector2(0, -32)
-		canvas.draw_rect(Rect2(0, 0, 1280, 720), Color(0.08, 0.015, 0.075, 0.26))
-		canvas.draw_arc(focus, 48.0, 0.0, TAU, 32, Color("eabfa1"), 2.0)
+	if player.execution_left > player.IMPACT_TIME:
+		var hand := Vector2(player.facing * 14.0, -69.0)
+		var anchor: Vector2 = player.position + hand
+		var charge := clampf((0.47 - player.execution_left) / 0.21, 0.0, 1.0)
+		var offset := 2.0 + floorf(charge * 9.0)
+		canvas.draw_line(anchor - Vector2(offset, 0), anchor + Vector2(offset, 0), Color(1.0, 0.58, 0.45, charge), 2.0)
+		canvas.draw_line(anchor - Vector2(0, offset), anchor + Vector2(0, offset), Color(1.0, 0.84, 0.66, charge), 2.0)
 	if impact_left > 0.0:
-		var alpha := impact_left / 0.21
-		canvas.draw_line(impact_position + Vector2(-86, 29), impact_position + Vector2(83, -35), Color(1.0, 0.72, 0.68, alpha), 4.0)
+		_draw_execution_cut(canvas)
+
+func _draw_execution_cut(canvas: Node2D) -> void:
+	var life := impact_left / 0.21
+	var slope := Vector2(impact_direction, -0.30)
+	var normal := slope.orthogonal()
+	var center := impact_position - slope * 13.0
+	var head := center + slope * (77.0 + (1.0 - life) * 44.0)
+	var tail := center - slope * 98.0
+	canvas.draw_colored_polygon(PackedVector2Array([tail, center - normal * 13.0, head, center + normal * 8.0]), Color(0.92, 0.12, 0.28, life * 0.85))
+	canvas.draw_colored_polygon(PackedVector2Array([tail + slope * 32.0, center - normal * 4.0, head, center + normal * 3.0]), Color(1.0, 0.82, 0.69, life))
+	for i in range(12):
+		var direction := Vector2(cos(float(i) * 2.4), sin(float(i) * 2.4))
+		var tip := (impact_position + direction * (18.0 + float(i % 4) * 6.0 + (1.0 - life) * 46.0)).snapped(Vector2(2, 2))
+		canvas.draw_line(tip, tip + direction * (4.0 + float(i % 3) * 3.0), Color(1.0, 0.49 + float(i % 3) * 0.14, 0.39, life), 2.0)
 
 func _finish_run(won: bool) -> void:
 	super._finish_run(won)
